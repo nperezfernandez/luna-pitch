@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luna — Investor Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-dark: #0a0a0f;
+    --bg-card: #12121a;
+    --accent: #7c5cfc;
+    --accent-glow: rgba(124, 92, 252, 0.3);
+    --accent-2: #c084fc;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6b6b80;
+    --gradient-1: linear-gradient(135deg, #7c5cfc 0%, #c084fc 50%, #f472b6 100%);
+    --gradient-2: linear-gradient(135deg, #06b6d4 0%, #7c5cfc 100%);
+    --gradient-3: linear-gradient(135deg, #f472b6 0%, #fb923c 100%);
+    --border: rgba(255,255,255,0.06);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .slide {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    padding: 60px 80px;
+    position: relative;
+    overflow: hidden;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Ambient background effects */
+  .slide::before {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide:nth-child(odd)::before {
+    background: var(--accent);
+    top: -200px;
+    right: -200px;
+  }
+
+  .slide:nth-child(even)::before {
+    background: #f472b6;
+    bottom: -200px;
+    left: -200px;
+  }
+
+  .slide > * { position: relative; z-index: 1; }
+
+  /* Typography */
+  .slide-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 700px;
+  }
+
+  .big-quote {
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.4;
+    font-style: italic;
+    color: var(--text-secondary);
+    max-width: 800px;
+    border-left: 3px solid var(--accent);
+    padding-left: 30px;
+    margin: 30px 0;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-text-2 {
+    background: var(--gradient-2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Grid layouts */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 40px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .card-icon {
+    font-size: 36px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .card p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Stat blocks */
+  .stat {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .stat-number {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-size: 16px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* Problem list */
+  .problem-list {
+    list-style: none;
+    margin-top: 30px;
+  }
+
+  .problem-list li {
+    font-size: 22px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--text-secondary);
+  }
+
+  .problem-list li .app-name {
+    color: var(--text-muted);
+    font-weight: 600;
+    min-width: 140px;
+  }
+
+  .problem-list li .action {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 50px 0;
+    flex-wrap: wrap;
+  }
+
+  .flow-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 32px;
+    text-align: center;
+    min-width: 160px;
+  }
+
+  .flow-step .step-icon { font-size: 28px; margin-bottom: 8px; }
+  .flow-step .step-label { font-size: 16px; font-weight: 600; }
+
+  .flow-arrow {
+    font-size: 24px;
+    color: var(--accent);
+  }
+
+  /* Market categories */
+  .market-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .market-tag {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .market-tag:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .market-tag .tag-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  /* Comparison table */
+  .comparison {
+    width: 100%;
+    margin-top: 30px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .comparison th {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .comparison td {
+    padding: 16px 20px;
+    font-size: 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  .comparison tr:last-child td { border-bottom: none; }
+
+  .comparison .highlight-row td {
+    color: var(--text-primary);
+    font-weight: 600;
+    background: rgba(124, 92, 252, 0.08);
+  }
+
+  .check { color: #22c55e; font-weight: 700; }
+  .cross { color: #ef4444; font-weight: 700; }
+
+  /* Moat items */
+  .moat-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .moat-number {
+    font-size: 40px;
+    font-weight: 900;
+    color: var(--accent);
+    min-width: 50px;
+  }
+
+  .moat-content h3 {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+
+  .moat-content p {
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* Revenue model */
+  .revenue-bar {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 24px 30px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border);
+  }
+
+  .revenue-bar .rev-name {
+    font-weight: 600;
+    font-size: 18px;
+  }
+
+  .revenue-bar .rev-desc {
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    right: 40px;
+    display: flex;
+    gap: 12px;
+    z-index: 100;
+  }
+
+  .nav button {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 38px;
+    left: 40px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+    z-index: 100;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--gradient-1);
+    transition: width 0.3s ease;
+    z-index: 100;
+  }
+
+  /* CTA slide */
+  .cta-center {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide.active > * {
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .slide.active > *:nth-child(1) { animation-delay: 0s; }
+  .slide.active > *:nth-child(2) { animation-delay: 0.1s; }
+  .slide.active > *:nth-child(3) { animation-delay: 0.2s; }
+  .slide.active > *:nth-child(4) { animation-delay: 0.3s; }
+  .slide.active > *:nth-child(5) { animation-delay: 0.4s; }
+
+  /* Vision text */
+  .vision-text {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.6;
+    max-width: 900px;
+    color: var(--text-secondary);
+  }
+
+  .vision-text strong {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<!-- SLIDE 1: Title -->
+<div class="slide active">
+  <div>
+    <div class="slide-label">Investor Presentation 2026</div>
+    <h1><span class="gradient-text">Luna</span></h1>
+    <p class="subtitle" style="font-size: 32px; font-weight: 500; margin-bottom: 40px;">
+      The social layer for real life.
+    </p>
+    <p class="subtitle" style="font-size: 20px;">
+      Every day, millions of people ask the same question:<br>
+      <strong style="color: #fff; font-weight: 700;">"What are we doing today?"</strong><br><br>
+      Luna is the answer.
+    </p>
+  </div>
+</div>
+
+<!-- SLIDE 2: The Problem -->
+<div class="slide">
+  <div>
+    <div class="slide-label">The Problem</div>
+    <h2>Planning what to do is <span class="gradient-text">broken</span>.</h2>
+    <p class="subtitle" style="margin-bottom: 10px;">Today, a simple decision requires 6 apps and a group chat.</p>
+  </div>
+  <ul class="problem-list">
+    <li><span class="app-name">Google Maps</span> <span class="action">to find places</span></li>
+    <li><span class="app-name">Yelp</span> <span class="action">to read reviews</span></li>
+    <li><span class="app-name">Instagram</span> <span class="action">to see if it's actually cool</span></li>
+    <li><span class="app-name">Eventbrite</span> <span class="action">to check for events</span></li>
+    <li><span class="app-name">iMessage</span> <span class="action">to coordinate with friends</span></li>
+    <li><span class="app-name">47 messages later</span> <span class="action" style="color: var(--accent-2);">still no plan.</span></li>
+  </ul>
+</div>
+
+<!-- SLIDE 3: The Insight -->
+<div class="slide">
+  <div>
+    <div class="slide-label">The Insight</div>
+    <h2>People don't think in <span style="color: var(--text-muted); text-decoration: line-through;">categories</span>.</h2>
+    <p class="vision-text" style="margin-top: 30px;">
+      Monday &mdash; <strong>coffee with a friend</strong><br>
+      Tuesday &mdash; <strong>workout after work</strong><br>
+      Wednesday &mdash; <strong>new restaurant downtown</strong><br>
+      Thursday &mdash; <strong>museum exhibition</strong><br>
+      Friday &mdash; <strong>drinks and live music</strong><br>
+      Saturday &mdash; <strong>shopping, then dinner</strong><br>
+      Sunday &mdash; <strong>brunch and a hike</strong><br>
+    </p>
+    <p class="subtitle" style="margin-top: 30px;">
+      Life is fluid. Your app should be too.
+    </p>
+  </div>
+</div>
+
+<!-- SLIDE 4: The Solution -->
+<div class="slide">
+  <div>
+    <div class="slide-label">The Solution</div>
+    <h2><span class="gradient-text">Luna</span> &mdash; one app for everything you do outside your home.</h2>
+    <p class="subtitle">Discover. Plan. Coordinate. Go.</p>
+  </div>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-icon">&#x1F50D;</div>
+      <div class="step-label">Discover</div>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">
+      <div class="step-icon">&#x1F4C5;</div>
+      <div class="step-label">Plan</div>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">
+      <div class="step-icon">&#x1F465;</div>
+      <div class="step-label">Coordinate</div>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">
+      <div class="step-icon">&#x1F680;</div>
+      <div class="step-label">Go</div>
+    </div>
+  </div>
+  <div class="big-quote">
+    "The group chat is where plans go to die. 47 messages, no decision.<br>
+    Luna gives you something to react to &mdash; swipe, vote, go."
+  </div>
+</div>
+
+<!-- SLIDE 5: How It Works -->
+<div class="slide">
+  <div>
+    <div class="slide-label">How It Works</div>
+    <h2>The <span class="gradient-text-2">"What's the move?"</span> experience.</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <span class="card-icon">&#x1F0CF;</span>
+      <h3>Swipe & Discover</h3>
+      <p>Card-based discovery across every category &mdash; restaurants, events, activities, nightlife. AI-powered recommendations that learn what you love.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F91D;</span>
+      <h3>Plan With Friends</h3>
+      <p>Invite your crew, see who's in, vote on options. Replace the endless group chat with a 10-second decision.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x26A1;</span>
+      <h3>Book & Go</h3>
+      <p>Reserve tables, buy tickets, get directions &mdash; all without leaving the app. From idea to action in under a minute.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: Total Addressable Market -->
+<div class="slide">
+  <div>
+    <div class="slide-label">Market Opportunity</div>
+    <h2>We're not in one vertical.<br>We're the <span class="gradient-text">layer across all of them</span>.</h2>
+  </div>
+  <div class="market-grid">
+    <div class="market-tag"><span class="tag-icon">&#x1F37D;</span>Restaurants<br><small style="color:var(--text-muted)">$1T+</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x2615;</span>Coffee & Cafes<br><small style="color:var(--text-muted)">$110B</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F378;</span>Nightlife & Bars<br><small style="color:var(--text-muted)">$250B</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F3DF;</span>Sports<br><small style="color:var(--text-muted)">$350B+</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F6CD;</span>Shopping & Retail<br><small style="color:var(--text-muted)">$5T+</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F3B5;</span>Concerts & Live<br><small style="color:var(--text-muted)">$120B</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F3DB;</span>Culture & Museums<br><small style="color:var(--text-muted)">$60B</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F9D8;</span>Wellness & Fitness<br><small style="color:var(--text-muted)">$96B</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F3A8;</span>Classes & Workshops<br><small style="color:var(--text-muted)">$40B</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x26F0;</span>Outdoor Activities<br><small style="color:var(--text-muted)">$80B</small></div>
+    <div class="market-tag"><span class="tag-icon">&#x1F3B3;</span>Gaming & Social<br><small style="color:var(--text-muted)">$25B</small></div>
+    <div class="market-tag" style="border-color: var(--accent); background: rgba(124,92,252,0.08);">
+      <span class="tag-icon">&#x1F30D;</span><span class="gradient-text" style="font-size:16px; font-weight:800;">Total TAM</span><br><small style="color:var(--accent-2)">$7T+</small>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: Why Now -->
+<div class="slide">
+  <div>
+    <div class="slide-label">Why Now</div>
+    <h2>Three shifts making this <span class="gradient-text">inevitable</span>.</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <span class="card-icon">&#x1F4F1;</span>
+      <h3>Gen Z Lives Mobile</h3>
+      <p>The first generation that plans their entire life from their phone. Yet no app owns the "what to do" moment.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F3AD;</span>
+      <h3>Experiences > Things</h3>
+      <p>Post-COVID, spending has shifted massively toward experiences. 78% of millennials prefer spending on experiences over material goods.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F916;</span>
+      <h3>AI Makes It Possible</h3>
+      <p>Personalized recommendations across every category &mdash; finally good enough to replace browsing. One app can now be smarter than six.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Competitive Landscape -->
+<div class="slide">
+  <div>
+    <div class="slide-label">Competitive Landscape</div>
+    <h2>Everyone does a piece.<br><span class="gradient-text">Nobody does it all.</span></h2>
+  </div>
+  <table class="comparison">
+    <tr>
+      <th>Platform</th>
+      <th>Discover</th>
+      <th>Social</th>
+      <th>Plan</th>
+      <th>Coordinate</th>
+      <th>Book</th>
+      <th>All Categories</th>
+    </tr>
+    <tr>
+      <td>Google Maps</td>
+      <td class="check">&#10003;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="check">&#10003;</td>
+    </tr>
+    <tr>
+      <td>Yelp</td>
+      <td class="check">&#10003;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+    </tr>
+    <tr>
+      <td>Eventbrite</td>
+      <td class="check">&#10003;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="check">&#10003;</td>
+      <td class="cross">&#10007;</td>
+    </tr>
+    <tr>
+      <td>Partiful</td>
+      <td class="cross">&#10007;</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+    </tr>
+    <tr>
+      <td>Instagram</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+      <td class="cross">&#10007;</td>
+    </tr>
+    <tr class="highlight-row">
+      <td style="font-size:18px;">Luna</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+      <td class="check">&#10003;</td>
+    </tr>
+  </table>
+</div>
+
+<!-- SLIDE 9: Business Model -->
+<div class="slide">
+  <div>
+    <div class="slide-label">Business Model</div>
+    <h2><span class="gradient-text">Revenue from day one.</span><br>Not ad-dependent.</h2>
+  </div>
+  <div style="margin-top: 30px;">
+    <div class="revenue-bar">
+      <div>
+        <div class="rev-name">&#x1F3AB; Event Ticketing</div>
+        <div class="rev-desc">Commission on every ticket sold through the platform</div>
+      </div>
+    </div>
+    <div class="revenue-bar">
+      <div>
+        <div class="rev-name">&#x1F4CD; Venue Partnerships</div>
+        <div class="rev-desc">Businesses pay for promoted placement and featured spots</div>
+      </div>
+    </div>
+    <div class="revenue-bar">
+      <div>
+        <div class="rev-name">&#x1F4B3; Booking Commissions</div>
+        <div class="rev-desc">Revenue share on reservations, tables, and bookings</div>
+      </div>
+    </div>
+    <div class="revenue-bar">
+      <div>
+        <div class="rev-name">&#x2B50; Premium Features</div>
+        <div class="rev-desc">Enhanced discovery, priority access, exclusive venues</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: Defensibility -->
+<div class="slide">
+  <div>
+    <div class="slide-label">Defensibility</div>
+    <h2>Three moats that <span class="gradient-text">compound over time</span>.</h2>
+  </div>
+  <div style="margin-top: 40px;">
+    <div class="moat-item">
+      <div class="moat-number">1</div>
+      <div class="moat-content">
+        <h3>Social Graph</h3>
+        <p>Your friends are here. You see what they like, where they go, what they recommend. The more friends join, the harder it is to leave.</p>
+      </div>
+    </div>
+    <div class="moat-item">
+      <div class="moat-number">2</div>
+      <div class="moat-content">
+        <h3>Venue Network</h3>
+        <p>Every restaurant, bar, gym, and venue in your city. Each new partner makes the platform more valuable for users — and vice versa.</p>
+      </div>
+    </div>
+    <div class="moat-item">
+      <div class="moat-number">3</div>
+      <div class="moat-content">
+        <h3>Personalization Engine</h3>
+        <p>Every swipe, every outing, every preference makes Luna smarter. After 30 days, no competitor can match the recommendations.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: Go-to-Market -->
+<div class="slide">
+  <div>
+    <div class="slide-label">Go-to-Market</div>
+    <h2>Win one city. Then <span class="gradient-text">take them all</span>.</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card" style="border-color: var(--accent);">
+      <span class="card-icon">&#x1F3AF;</span>
+      <h3>Phase 1: Density</h3>
+      <p>Pick one city. Onboard 200+ venues. Reach critical mass where the app is genuinely useful every day.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F525;</span>
+      <h3>Phase 2: Virality</h3>
+      <p>Every invite, every shared plan, every "join us tonight" is organic growth. The product IS the marketing.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F30E;</span>
+      <h3>Phase 3: Expand</h3>
+      <p>Playbook proven in City 1 repeats. Venue network, local ambassadors, campus partnerships. City by city.</p>
+    </div>
+  </div>
+  <div class="big-quote" style="margin-top: 40px;">
+    "Uber started with black cars in SF. Amazon started with books.<br>
+    Luna starts with one city — then becomes the way people live."
+  </div>
+</div>
+
+<!-- SLIDE 12: The Vision -->
+<div class="slide">
+  <div>
+    <div class="slide-label">The Vision</div>
+    <h2>We're building the <span class="gradient-text">intent layer for real life</span>.</h2>
+    <p class="vision-text" style="margin-top: 30px;">
+      Every time someone thinks <strong>"what should we do?"</strong> &mdash; that's a transaction waiting to happen.<br><br>
+      Dinner. Tickets. Drinks. A workout. A museum visit. A weekend trip.<br><br>
+      Luna captures that intent <strong>before Google, before Yelp, before Instagram</strong>.<br><br>
+      We don't just want to be an app on your phone.<br>
+      We want <strong>"Let's Luna it"</strong> to become how people talk.
+    </p>
+  </div>
+</div>
+
+<!-- SLIDE 13: The Ask -->
+<div class="slide">
+  <div class="cta-center">
+    <div class="slide-label">The Ask</div>
+    <h1 style="font-size: 64px;"><span class="gradient-text">Let's build the future<br>of going out.</span></h1>
+    <p class="subtitle" style="text-align: center; font-size: 22px; margin-top: 20px; max-width: 600px;">
+      Instagram made sharing your life effortless.<br>
+      <strong style="color: #fff;">Luna makes living your life effortless.</strong>
+    </p>
+    <div style="margin-top: 50px; padding: 30px 50px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-card);">
+      <p style="font-size: 20px; color: var(--text-secondary); margin-bottom: 8px;">Get in touch</p>
+      <p style="font-size: 28px; font-weight: 700;">luna@getluna.app</p>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prevSlide()" id="prevBtn">&#8592;</button>
+  <button onclick="nextSlide()" id="nextBtn">&#8594;</button>
+</div>
+
+<div class="slide-counter" id="counter">1 / 13</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = (n + total) % total;
+    slides[current].classList.add('active');
+    counter.textContent = `${current + 1} / ${total}`;
+    progress.style.width = `${((current + 1) / total) * 100}%`;
+  }
+
+  function nextSlide() { showSlide(current + 1); }
+  function prevSlide() { showSlide(current - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+  });
+
+  // Init
+  progress.style.width = `${(1 / total) * 100}%`;
+</script>
+
+</body>
+</html>
